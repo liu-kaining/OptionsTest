@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>专业期权深度掌握度评估</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #2d3748;
+            min-height: 100vh;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: auto;
+        }
+        .option-btn {
+            background-color: #ffffff;
+            border: 2px solid #e2e8f0;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+            color: #2d3748;
+        }
+        .option-btn:hover:not(.disabled) {
+            border-color: #4299e1;
+            background-color: #ebf8ff;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(66, 153, 225, 0.15);
+        }
+        .option-btn.selected {
+            border-color: #3182ce;
+            background-color: #ebf8ff;
+            color: #2b6cb0;
+            box-shadow: 0 4px 12px rgba(49, 130, 206, 0.3);
+            font-weight: 600;
+        }
+        .option-btn.correct {
+            background-color: #48bb78;
+            border-color: #38a169;
+            color: white;
+            box-shadow: 0 4px 12px rgba(72, 187, 120, 0.3);
+        }
+        .option-btn.incorrect {
+            background-color: #f56565;
+            border-color: #e53e3e;
+            color: white;
+            box-shadow: 0 4px 12px rgba(245, 101, 101, 0.3);
+        }
+        .option-btn.disabled {
+            cursor: not-allowed;
+        }
+        .feedback {
+            display: none;
+            padding: 1rem;
+            border-radius: 0.75rem;
+            margin-top: 1rem;
+        }
+        .feedback.visible {
+            display: block;
+        }
+        .feedback.correct {
+            background-color: rgba(72, 187, 120, 0.1);
+            border: 2px solid rgba(56, 161, 105, 0.3);
+            color: #2f855a;
+        }
+        .feedback.incorrect {
+            background-color: rgba(245, 101, 101, 0.1);
+            border: 2px solid rgba(229, 62, 62, 0.3);
+            color: #c53030;
+        }
+        
+        /* 自定义刷新警告提示框样式 */
+        #refresh-warning-modal {
+            backdrop-filter: blur(4px);
+        }
+        
+        #warning-content {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        #warning-content.scale-100 {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        #warning-content.scale-95 {
+            transform: scale(0.95);
+            opacity: 0;
+        }
+    </style>
+</head>
+<body class="antialiased py-8 sm:py-12">
+
+    <div class="quiz-container px-4">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold mb-3 text-white drop-shadow-lg">专业期权深度掌握度评估</h1>
+            <p class="text-lg text-blue-100">共 50 题，总计 100 分</p>
+        </header>
+
+        <div id="quiz-header" class="mb-4">
+            <div class="flex justify-between items-center text-sm font-semibold mb-2">
+                <span id="progress-text" class="text-blue-200">问题 1 / 50</span>
+                <span id="score-text" class="text-white">得分: 0</span>
+            </div>
+            <div class="w-full bg-white bg-opacity-20 rounded-full h-3">
+                <div id="progress-bar" class="bg-gradient-to-r from-blue-400 to-green-400 h-3 rounded-full transition-all duration-300" style="width: 2%"></div>
+            </div>
+        </div>
+
+        <div id="intro-area" class="text-center bg-white bg-opacity-90 backdrop-blur-sm border-2 border-blue-200 rounded-2xl p-8 mb-8 shadow-xl">
+            <h2 class="text-3xl font-bold text-blue-800 mb-6">专业期权深度掌握度评估</h2>
+            <div class="text-left max-w-2xl mx-auto space-y-4 text-blue-700">
+                <p class="text-lg">欢迎参加专业期权知识评估测试！</p>
+                <p>本测试旨在全面评估您对期权交易的理解程度，涵盖以下核心领域：</p>
+                <ul class="list-disc list-inside space-y-2 ml-4">
+                    <li>期权基础概念（价内/价外、时间价值等）</li>
+                    <li>希腊字母（Delta、Gamma、Theta、Vega）</li>
+                    <li>期权策略（价差策略、跨式策略、备兑看涨等）</li>
+                    <li>风险管理与实战应用</li>
+                    <li>期权定价与计算</li>
+                </ul>
+                <div class="bg-blue-50 p-4 rounded-lg border-l-4 border-blue-400 mt-6">
+                    <p class="font-semibold text-blue-800">测试说明：</p>
+                    <ul class="mt-2 space-y-1">
+                        <li>• 共 <span class="font-bold text-green-600">50题</span>，总计 <span class="font-bold text-green-600">100分</span></li>
+                        <li>• 每题 <span class="font-bold text-green-600">2分</span>，包含单选题和多选题</li>
+                        <li>• 每题都有详细解析，帮助您学习巩固</li>
+                        <li>• 可随时返回上一题查看作答情况</li>
+                    </ul>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border-l-4 border-green-400 mt-4">
+                    <p class="font-semibold text-green-800">评分标准：</p>
+                    <ul class="mt-2 space-y-1 text-green-700">
+                        <li>• <span class="font-bold">90-100分</span>：专家级别，期权知识掌握全面深入</li>
+                        <li>• <span class="font-bold">70-89分</span>：优秀水平，核心概念掌握牢固</li>
+                        <li>• <span class="font-bold">50-69分</span>：基础扎实，建议针对性巩固</li>
+                        <li>• <span class="font-bold">50分以下</span>：需要加强学习，建议系统复习</li>
+                    </ul>
+                </div>
+            </div>
+            <button id="start-btn" class="mt-8 bg-gradient-to-r from-blue-500 to-green-500 text-white font-bold py-3 px-8 rounded-lg hover:from-blue-600 hover:to-green-600 transition-all duration-300 shadow-lg transform hover:scale-105">开始评估</button>
+        </div>
+
+        <div id="quiz-area" class="hidden">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <div id="results-area" class="hidden text-center bg-white bg-opacity-90 backdrop-blur-sm border-2 border-blue-200 rounded-2xl p-8 mt-8 shadow-xl">
+            <h2 class="text-2xl font-bold text-blue-800 mb-4">评估完成！</h2>
+            <p class="text-blue-700 text-lg mb-6">您的最终得分是： <span id="final-score" class="text-4xl font-bold text-green-600"></span> / 100</p>
+            <p id="score-feedback" class="text-blue-600 mb-8"></p>
+            <button id="restart-btn" class="bg-gradient-to-r from-blue-500 to-green-500 text-white font-bold py-3 px-8 rounded-lg hover:from-blue-600 hover:to-green-600 transition-all duration-300 shadow-lg transform hover:scale-105">重新评估</button>
+        </div>
+
+        <!-- 自定义刷新警告提示框 -->
+        <div id="refresh-warning-modal" class="fixed inset-0 bg-gradient-to-br from-purple-900/80 via-blue-900/80 to-indigo-900/80 backdrop-blur-sm flex items-center justify-center z-50 hidden">
+            <div class="bg-gradient-to-br from-white to-blue-50 rounded-3xl p-8 max-w-lg mx-4 shadow-2xl border border-blue-100 transform transition-all duration-500 scale-95 opacity-0" id="warning-content">
+                <div class="text-center">
+                    <!-- 图标区域 -->
+                    <div class="relative mb-6">
+                        <div class="w-20 h-20 mx-auto bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-lg">
+                            <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"></path>
+                            </svg>
+                        </div>
+                        <!-- 装饰性光晕 -->
+                        <div class="absolute inset-0 w-20 h-20 mx-auto bg-gradient-to-br from-yellow-400/20 to-orange-500/20 rounded-full blur-xl"></div>
+                    </div>
+                    
+                    <!-- 标题 -->
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">⚠️ 测试进行中</h3>
+                    
+                    <!-- 进度信息 -->
+                    <div class="bg-gradient-to-r from-blue-100 to-indigo-100 rounded-xl p-4 mb-4 border border-blue-200">
+                        <div class="flex items-center justify-center mb-2">
+                            <div class="w-3 h-3 bg-green-500 rounded-full mr-2 animate-pulse"></div>
+                            <span class="text-sm font-medium text-blue-700">当前进度</span>
+                        </div>
+                        <span class="text-lg font-bold text-blue-800" id="current-progress">1/50题</span>
+                    </div>
+                    
+                    <!-- 警告文本 -->
+                    <div class="bg-gradient-to-r from-red-50 to-pink-50 rounded-xl p-4 mb-6 border border-red-200">
+                        <p class="text-gray-700 text-sm leading-relaxed">
+                            🔄 刷新页面将丢失所有进度<br>
+                            📊 包括已答题目的答案和得分<br>
+                            ⏰ 需要重新开始测试
+                        </p>
+                    </div>
+                    
+                    <!-- 按钮区域 -->
+                    <div class="flex space-x-4">
+                        <button id="cancel-refresh" class="flex-1 bg-gradient-to-r from-green-500 to-emerald-500 text-white font-bold py-4 px-6 rounded-xl hover:from-green-600 hover:to-emerald-600 transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-xl">
+                            <div class="flex items-center justify-center">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                继续测试
+                            </div>
+                        </button>
+                        <button id="confirm-refresh" class="flex-1 bg-gradient-to-r from-red-500 to-pink-500 text-white font-bold py-4 px-6 rounded-xl hover:from-red-600 hover:to-pink-600 transition-all duration-300 shadow-lg transform hover:scale-105 hover:shadow-xl">
+                            <div class="flex items-center justify-center">
+                                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                                确定离开
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<script>
+let quizData = []; // 题目数据
+let originalQuizData = []; // 保存原始数据顺序
+
+// 题目数据（完整版）
+const questionData = [
+    {
+        "type": "single",
+        "question": "如果一个看涨期权 (Call Option) 的行权价低于标的资产的当前市场价，该期权处于什么状态？",
+        "options": [
+            "价内 (In-the-Money)",
+            "平价 (At-the-Money)",
+            "价外 (Out-of-the-Money)",
+            "没有价值"
+        ],
+        "answer": "价内 (In-the-Money)",
+        "explanation": "正确。对于看涨期权，当行权价低于市场价时，立即行权是有利可图的，因此它处于价内状态。"
+    },
+    {
+        "type": "single",
+        "question": "期权的时间价值 (Time Value) 在哪个点位时通常是最大的？",
+        "options": [
+            "深度价内",
+            "平价 (At-the-Money)",
+            "深度价外",
+            "到期日当天"
+        ],
+        "answer": "平价 (At-the-Money)",
+        "explanation": "正确。平价期权的不确定性最高，因此市场愿意为其未来价格的潜在波动支付最高的\"保险费\"，即时间价值。"
+    },
+    {
+        "type": "multiple",
+        "question": "以下哪些因素会影响一个期权的价格？（多选）",
+        "options": [
+            "标的资产价格",
+            "行权价格",
+            "无风险利率",
+            "距离到期日的时间"
+        ],
+        "answer": [
+            "标的资产价格",
+            "行权价格",
+            "无风险利率",
+            "距离到期日的时间"
+        ],
+        "explanation": "完全正确。期权定价模型（如Black-Scholes）考虑了所有这些因素：标的价格、行权价、剩余时间、波动率和无风险利率。"
+    },
+    {
+        "type": "single",
+        "question": "投资者买入一份看跌期权 (Put Option) 的主要动机是什么？",
+        "options": [
+            "预期标的资产价格将大幅上涨",
+            "对冲其持有的标的资产多头头寸的下行风险",
+            "收取权利金，认为市场将保持平稳",
+            "预期波动率将大幅下降"
+        ],
+        "answer": "对冲其持有的标的资产多头头寸的下行风险",
+        "explanation": "正确。买入看跌期权就像买保险。如果投资者持有股票并担心其下跌，买入看跌期权可以锁定一个最低卖出价，从而保护自己免受股价下跌的损失。"
+    },
+    {
+        "type": "single",
+        "question": "哪个希腊字母衡量期权价格对标的资产价格变动的敏感度？",
+        "options": [
+            "Delta (Δ)",
+            "Gamma (Γ)",
+            "Theta (θ)",
+            "Vega (ν)"
+        ],
+        "answer": "Delta (Δ)",
+        "explanation": "正确。Delta衡量标的资产价格每变动1美元，期权价格的预期变动量，是衡量方向性风险的核心指标。"
+    },
+    {
+        "type": "single",
+        "question": "交易者卖出一个平价看涨期权，其Delta大约是多少？",
+        "options": [
+            "1.0",
+            "0.5",
+            "0",
+            "-0.5"
+        ],
+        "answer": "0.5",
+        "explanation": "正确。平价期权的Delta约等于0.5（看涨）或-0.5（看跌），可以粗略理解为该期权有50%的概率在到期时成为价内期权。"
+    },
+    {
+        "type": "single",
+        "question": "如果你是一个期权的买方，哪个希腊字母对你来说总是一个负数，代表着你的敌人？",
+        "options": [
+            "Delta (Δ)",
+            "Gamma (Γ)",
+            "Theta (θ)",
+            "Vega (ν)"
+        ],
+        "answer": "Theta (θ)",
+        "explanation": "正确。Theta衡量时间流逝对期权价值的侵蚀。对于期权买方，每一天过去，期权的价值都会因Theta而减少，因此它是\"时间的敌人\"。"
+    },
+    {
+        "type": "single",
+        "question": "在财报公布前，期权的引申波幅(IV)通常会大幅上升。这会导致哪个希腊字母的风险敞口最大？",
+        "options": [
+            "Delta (Δ)",
+            "Gamma (Γ)",
+            "Theta (θ)",
+            "Vega (ν)"
+        ],
+        "answer": "Vega (ν)",
+        "explanation": "正确。Vega衡量期权价格对引申波幅变化的敏感度。IV飙升意味着期权价格会因波动率预期而变得非常昂贵，Vega风险敞口巨大。"
+    },
+    {
+        "type": "single",
+        "question": "\"IV Crush\"现象最有可能在什么时候发生？",
+        "options": [
+            "市场非常平静时",
+            "财报或重大事件公布后",
+            "距离到期日很远时",
+            "利率大幅上升时"
+        ],
+        "answer": "财报或重大事件公布后",
+        "explanation": "正确。事件前不确定性导致IV高企，事件公布后不确定性消除，IV会迅速\"崩塌\"，导致期权价格（特别是其时间价值部分）大幅下跌。"
+    },
+    {
+        "type": "multiple",
+        "question": "关于Gamma (Γ)，以下说法正确的是？（多选）",
+        "options": [
+            "它是Delta的变化率",
+            "对于期权买方，Gamma总是正的",
+            "平价期权的Gamma值通常最高",
+            "Gamma值不随时间变化"
+        ],
+        "answer": [
+            "它是Delta的变化率",
+            "对于期权买方，Gamma总是正的",
+            "平价期权的Gamma值通常最高"
+        ],
+        "explanation": "正确。Gamma是Delta的\"加速度\"，对买方有利；它在平价且临近到期时达到峰值。Gamma会随时间和标的价格变化而变化。"
+    },
+    {
+        "type": "single",
+        "question": "你以 $3 的价格买入一份行权价为 $50 的看涨期权。该股票到期时价格为 $58。你的每股净利润是多少？",
+        "options": [
+            "$8",
+            "$5",
+            "$3",
+            "$58"
+        ],
+        "answer": "$5",
+        "explanation": "计算正确。利润 = ($58 - $50) - $3 = $5。内在价值是$8，减去你付出的成本$3，得到净利润$5。"
+    },
+    {
+        "type": "single",
+        "question": "你以 $2 的价格卖出一份行权价为 $100 的看跌期权。为了实现盈利，到期时股价必须处于什么水平？",
+        "options": [
+            "低于$100",
+            "低于$98",
+            "高于$98",
+            "高于$102"
+        ],
+        "answer": "高于$98",
+        "explanation": "正确。你的盈亏平衡点是行权价减去你收到的权利金，即 $100 - $2 = $98。只要股价高于$98，你的亏损就小于$2，开始盈利。"
+    },
+    {
+        "type": "single",
+        "question": "构建\"牛市看涨价差 (Bull Call Spread)\"策略需要以下哪项操作？",
+        "options": [
+            "买入一个看涨期权，卖出一个更高行权价的看涨期权",
+            "买入一个看涨期权，卖出一个更低行权价的看涨期权",
+            "同时买入看涨和看跌期权",
+            "买入股票并卖出看涨期权"
+        ],
+        "answer": "买入一个看涨期权，卖出一个更高行权价的看涨期权",
+        "explanation": "正确。这是一个Debit Spread，你买入一个较低行权价的看涨期权，同时卖出一个较高行权价的看涨期权来降低成本。适用于温和看涨的观点。"
+    },
+    {
+        "type": "single",
+        "question": "\"熊市看跌价差 (Bear Put Spread)\"的最大利润在何时实现？",
+        "options": [
+            "当股价跌至或低于较低的行权价时",
+            "当股价上涨超过较高的行权价时",
+            "当股价恰好在两个行权价之间时",
+            "利润是无限的"
+        ],
+        "answer": "当股价跌至或低于较低的行权价时",
+        "explanation": "正确。当股价跌破较低的行权价时，两个期权的价值差达到最大，此时策略获得最大利润。"
+    },
+    {
+        "type": "single",
+        "question": "哪种策略适用于你预期股价将保持在一个狭窄区间内盘整？",
+        "options": [
+            "跨式策略 (Long Straddle)",
+            "铁蝶式策略 (Iron Butterfly) 或 铁鹰式策略 (Iron Condor)",
+            "保护性看跌 (Protective Put)",
+            "牛市看涨价差 (Bull Call Spread)"
+        ],
+        "answer": "铁蝶式策略 (Iron Butterfly) 或 铁鹰式策略 (Iron Condor)",
+        "explanation": "正确。铁蝶式和铁鹰式都是中性策略，通过卖出价差来收取权利金，当股价在预设的区间内波动时，策略就能盈利。"
+    },
+    {
+        "type": "single",
+        "question": "\"跨式策略 (Long Straddle)\"的盈亏平衡点有几个？",
+        "options": [
+            "一个",
+            "两个",
+            "没有盈亏平衡点",
+            "四个"
+        ],
+        "answer": "两个",
+        "explanation": "正确。一个在上方（行权价 + 支付的总权利金），一个在下方（行权价 - 支付的总权利金）。股价必须突破这两个点之一才能盈利。"
+    },
+    {
+        "type": "single",
+        "question": "\"备兑看涨 (Covered Call)\"策略涉及的操作是什么？",
+        "options": [
+            "持有100股股票，并卖出1份对应的看涨期权",
+            "只卖出1份看涨期权",
+            "持有100股股票，并买入1份对应的看涨期权",
+            "只买入1份看涨期权"
+        ],
+        "answer": "持有100股股票，并卖出1份对应的看涨期权",
+        "explanation": "正确。这是一个非常流行的策略，通过卖出看涨期权来为你持有的股票增加额外的现金流收入。"
+    },
+    {
+        "type": "multiple",
+        "question": "以下关于\"备兑看涨 (Covered Call)\"策略的说法，哪些是正确的？（多选）",
+        "options": [
+            "它将你持有股票的潜在上行利润限制住了",
+            "它降低了你持有股票的成本基础",
+            "如果股价大跌，该策略无法提供有效保护",
+            "这是一个看大涨的策略"
+        ],
+        "answer": [
+            "它将你持有股票的潜在上行利润限制住了",
+            "它降低了你持有股票的成本基础",
+            "如果股价大跌，该策略无法提供有效保护"
+        ],
+        "explanation": "正确。Covered Call是一个中性到温和看涨的策略。收取的权利金降低了持仓成本，但如果股价大涨超过行权价，你的股票就会被\"叫走\"，从而错失了更大的涨幅。同时，它对股价大跌的保护作用非常有限（仅限于收到的权利金）。"
+    },
+    {
+        "type": "single",
+        "question": "如果你认为某只股票价格既不会大涨也不会大跌，而是会非常稳定，卖出哪个策略组合风险/回报比较合适？",
+        "options": [
+            "卖出跨式策略 (Short Straddle)",
+            "买入跨式策略 (Long Straddle)",
+            "买入股票",
+            "卖出无担保看跌期权 (Naked Put)"
+        ],
+        "answer": "卖出跨式策略 (Short Straddle)",
+        "explanation": "正确。卖出跨式策略（同时卖出相同条件的看涨和看跌期权）收取大量权利金，只要股价波动不大，就能盈利。但请注意，这是一个风险无限的策略，需要严格的风控。"
+    },
+    {
+        "type": "single",
+        "question": "\"保护性看跌 (Protective Put)\"策略的损益图与哪种基础期权策略最相似？",
+        "options": [
+            "买入看涨期权 (Long Call)",
+            "卖出看涨期权 (Short Call)",
+            "买入看跌期权 (Long Put)",
+            "卖出看跌期权 (Short Put)"
+        ],
+        "answer": "买入看涨期权 (Long Call)",
+        "explanation": "正确。买入股票+买入看跌期权（Protective Put）的组合，其损益图形状与一个单纯的Long Call非常相似。这被称为\"合成看涨期权\"。"
+    },
+    {
+        "type": "single",
+        "question": "当引申波幅(IV)处于历史低位时，交易者可能更倾向于使用哪类策略？",
+        "options": [
+            "买入期权或买入价差策略 (Debit Spreads)",
+            "卖出期权或卖出价差策略 (Credit Spreads)",
+            "不进行任何交易",
+            "买入股票"
+        ],
+        "answer": "买入期权或买入价差策略 (Debit Spreads)",
+        "explanation": "正确。当IV低时，期权价格相对\"便宜\"。这是建立多头波动率头寸的好时机，比如买入跨式策略或Debit Spreads，期望未来IV会回升。"
+    },
+    {
+        "type": "single",
+        "question": "相反，当引申波幅(IV)处于历史高位时，交易者更倾向于使用哪类策略？",
+        "options": [
+            "买入期权或买入价差策略 (Debit Spreads)",
+            "卖出期权或卖出价差策略 (Credit Spreads)",
+            "买入股票并持有",
+            "卖空股票"
+        ],
+        "answer": "卖出期权或卖出价差策略 (Credit Spreads)",
+        "explanation": "正确。当IV高时，期权价格相对\"昂贵\"。这是卖出期权收取高额权利金的好时机，比如卖出跨式策略或Credit Spreads，期望未来IV会下降，从而获利。"
+    },
+    {
+        "type": "single",
+        "question": "\"领口策略 (Collar)\"的构建方式是？",
+        "options": [
+            "持有股票，买入一个价外看跌期权，并卖出一个价外看涨期权",
+            "买入看涨期权并卖出看跌期权",
+            "只买入一个看涨期权和一个看跌期权",
+            "持有股票并卖出平价看跌期权"
+        ],
+        "answer": "持有股票，买入一个价外看跌期权，并卖出一个价外看涨期权",
+        "explanation": "正确。Collar策略通过买入Put来保护下行风险，同时卖出Call来支付（或部分支付）Put的成本。这创建了一个股价波动的\"项圈\"，锁定了损益范围。"
+    },
+    {
+        "type": "single",
+        "question": "一个Delta中性的投资组合，其短期内的价值变动主要受什么因素影响？",
+        "options": [
+            "股价的方向性移动",
+            "Gamma 和 Theta 的相互作用",
+            "只有利率变化",
+            "只有股息变化"
+        ],
+        "answer": "Gamma 和 Theta 的相互作用",
+        "explanation": "正确。Delta中性意味着组合不受股价微小变动的影响。此时，组合的盈利能力取决于Gamma（价格大幅波动带来的收益）是否能超过Theta（时间流逝带来的成本）。"
+    },
+    {
+        "type": "single",
+        "question": "如果一份期权的Gamma是0.05，标的股价上涨$2，它的Delta会如何变化？",
+        "options": [
+            "大约增加 0.10",
+            "大约减少 0.10",
+            "大约增加 0.05",
+            "保持不变"
+        ],
+        "answer": "大约增加 0.10",
+        "explanation": "计算正确。Gamma是Delta的变化率。股价上涨$2，Delta的变化大约是 $2 * 0.05 = 0.10。"
+    },
+    {
+        "type": "single",
+        "question": "期权的 extrinsic value（外在价值）由什么组成？",
+        "options": [
+            "只有时间价值",
+            "只有波动率价值",
+            "时间价值和波动率价值等因素共同组成",
+            "它等于内在价值"
+        ],
+        "answer": "时间价值和波动率价值等因素共同组成",
+        "explanation": "正确。外在价值是期权价格中超过其内在价值的部分，主要由时间价值和引申波幅决定。"
+    },
+    {
+        "type": "single",
+        "question": "\"美式期权\"与\"欧式期权\"最主要的区别是什么？",
+        "options": [
+            "交易的货币不同",
+            "行权时间",
+            "标的资产类型",
+            "合约大小"
+        ],
+        "answer": "行权时间",
+        "explanation": "正确。美式期权可以在到期日之前的任何时间行权，而欧式期权只能在到期日当天行权。"
+    },
+    {
+        "type": "single",
+        "question": "你以$1.5的价格买入一份行权价为$200的看跌期权，到期时股价为$195。你的每股净利润或亏损是多少？",
+        "options": [
+            "盈利 $5",
+            "盈利 $3.5",
+            "亏损 $1.5",
+            "亏损 $5"
+        ],
+        "answer": "盈利 $3.5",
+        "explanation": "计算正确。内在价值为 $200 - $195 = $5。净利润 = 内在价值 - 成本 = $5 - $1.5 = $3.5。"
+    },
+    {
+        "type": "single",
+        "question": "构建一个\"牛市看跌价差 (Bull Put Spread)\"，你卖出了行权价$95的Put，买入了行权价$90的Put，收到净权利金$1.2。你的最大风险是多少？",
+        "options": [
+            "$500",
+            "$120",
+            "$380",
+            "$620"
+        ],
+        "answer": "$380",
+        "explanation": "正确。最大风险 = (行权价之差 - 收到的净权利金) * 100 = (($95 - $90) - $1.2) * 100 = ($5 - $1.2) * 100 = $3.8 * 100 = $380。"
+    },
+    {
+        "type": "single",
+        "question": "垂直价差 (Vertical Spread) 指的是？",
+        "options": [
+            "行权价相同，到期日不同",
+            "行权价不同，到期日相同",
+            "行权价和到期日都不同",
+            "行权价和到期日都相同"
+        ],
+        "answer": "行权价不同，到期日相同",
+        "explanation": "正确。垂直价差涉及买入和卖出具有相同到期日但不同行权价的同类型期权（都是看涨或都是看跌）。"
+    },
+    {
+        "type": "multiple",
+        "question": "以下哪些策略属于\"收入型\"策略（即建立头寸时立即收到现金）？（多选）",
+        "options": [
+            "备兑看涨 (Covered Call)",
+            "卖出无担保看跌期权 (Naked Put)",
+            "牛市看跌价差 (Bull Put Spread)",
+            "买入跨式策略 (Long Straddle)"
+        ],
+        "answer": [
+            "备兑看涨 (Covered Call)",
+            "卖出无担保看跌期权 (Naked Put)",
+            "牛市看跌价差 (Bull Put Spread)"
+        ],
+        "explanation": "正确。这三个策略都涉及卖出期权或期权价差，因此在建立头寸时会收到权利金（Credit）。而Long Straddle需要支付权利金。"
+    },
+    {
+        "type": "single",
+        "question": "对于一个深度价外的期权，它的Delta值接近于多少？",
+        "options": [
+            "1.0",
+            "0.5",
+            "0",
+            "-1.0"
+        ],
+        "answer": "0",
+        "explanation": "正确。深度价外的期权价格对标的资产价格的微小变动不敏感，其成为价内期权的概率也极低，因此Delta接近于0。"
+    },
+    {
+        "type": "single",
+        "question": "\"日历价差 (Calendar Spread)\"策略的核心思想是利用什么？",
+        "options": [
+            "不同行权价期权的Delta差异",
+            "不同到期日期权的时间衰减速度 (Theta) 差异",
+            "不同波动率水平的Vega差异",
+            "不同股票的Gamma差异"
+        ],
+        "answer": "不同到期日期权的时间衰减速度 (Theta) 差异",
+        "explanation": "正确。日历价差通常是卖出一个近月期权（Theta衰减快）并买入一个远月期权（Theta衰减慢），从而赚取两者之间的时间衰减差。"
+    },
+    {
+        "type": "single",
+        "question": "如果一个看跌期权的Delta是-0.4，这意味着什么？",
+        "options": [
+            "股价上涨$1，期权价格预计上涨$0.4",
+            "股价上涨$1，期权价格预计下跌$0.4",
+            "它有40%的概率变为价内期权",
+            "以上B和C都对"
+        ],
+        "answer": "以上B和C都对",
+        "explanation": "正确。看跌期权的Delta为负，表示与股价反向变动。同时，Delta的绝对值（0.4）也可以近似理解为期权到期时处于价内的概率（40%）。"
+    },
+    {
+        "type": "single",
+        "question": "哪种价差策略的风险和回报都是固定的？",
+        "options": [
+            "垂直价差 (Vertical Spread)",
+            "日历价差 (Calendar Spread)",
+            "对角价差 (Diagonal Spread)",
+            "波动率价差 (Volatility Spread)"
+        ],
+        "answer": "垂直价差 (Vertical Spread)",
+        "explanation": "正确。所有垂直价差，如Bull/Bear Call/Put Spreads，其最大利润和最大亏损在建立头寸时就已经被锁定了。"
+    },
+    {
+        "type": "single",
+        "question": "一个交易者卖空了股票，并买入一个看涨期权来保护自己。这个组合策略叫什么？",
+        "options": [
+            "备兑看涨 (Covered Call)",
+            "保护性看涨 (Protective Call)",
+            "熊市看涨价差 (Bear Call Spread)",
+            "领口策略 (Collar)"
+        ],
+        "answer": "保护性看涨 (Protective Call)",
+        "explanation": "正确。这与保护性看跌（Protective Put）的逻辑相反。卖空股票怕大涨，买入看涨期权可以锁定一个最高的回补价格，从而保护上行风险。"
+    },
+    {
+        "type": "single",
+        "question": "对于期权卖方来说，什么环境是最理想的？",
+        "options": [
+            "高引申波幅，且未来波幅下降",
+            "低引申波幅，且未来波幅上升",
+            "零引申波幅",
+            "引申波幅保持不变"
+        ],
+        "answer": "高引申波幅，且未来波幅下降",
+        "explanation": "正确。期权卖方在高IV时卖出，可以收到更昂贵的权利金。如果之后IV下降，期权价格会随之降低，卖方就能以更低的价格平仓获利。"
+    },
+    {
+        "type": "single",
+        "question": "如果你持有一个看涨期权组合，并且希望对冲掉它的Gamma风险，你应该怎么做？",
+        "options": [
+            "买入更多的看涨期权",
+            "卖出股票或买入看跌期权来调整Delta",
+            "卖出一些期权来降低Gamma敞口",
+            "什么都不做"
+        ],
+        "answer": "卖出一些期权来降低Gamma敞口",
+        "explanation": "正确。期权买方的Gamma是正的，卖方的Gamma是负的。要对冲正的Gamma风险，你需要引入负的Gamma头寸，即卖出期权。"
+    },
+    {
+        "type": "multiple",
+        "question": "以下哪些是蝶式价差 (Butterfly Spread) 的特点？（多选）",
+        "options": [
+            "这是一个风险有限的策略",
+            "这是一个期望股价在特定点位实现最大盈利的策略",
+            "通常由三个不同行权价的期权组成",
+            "这是一个高成本的策略"
+        ],
+        "answer": [
+            "这是一个风险有限的策略",
+            "这是一个期望股价在特定点位实现最大盈利的策略",
+            "通常由三个不同行权价的期权组成"
+        ],
+        "explanation": "正确。蝶式价差风险和回报都有限，旨在\"钉住\"一个特定的价格点位以获得最大利润，其经典结构是买入一个低行权价和一个高行权价的期权，同时卖出两个中间行权价的期权。"
+    },
+    {
+        "type": "single",
+        "question": "当股票除息时，通常会对看涨期权和看跌期权的价格产生什么影响（其他条件不变）？",
+        "options": [
+            "看涨期权价格上升，看跌期权价格下降",
+            "看涨期权价格下降，看跌期权价格上升",
+            "两者都上升",
+            "两者都下降"
+        ],
+        "answer": "看涨期权价格下降，看跌期权价格上升",
+        "explanation": "正确。除息会导致股价下跌相应的股息金额。股价下跌对看涨期权不利，但对看跌期权有利。"
+    },
+    {
+        "type": "single",
+        "question": "你构建了一个铁鹰式策略 (Iron Condor)，卖出了一个看涨价差和一个看跌价差。你的市场观点是什么？",
+        "options": [
+            "强烈看涨",
+            "强烈看跌",
+            "认为市场将在一个宽幅区间内盘整",
+            "认为市场将有剧烈波动"
+        ],
+        "answer": "认为市场将在一个宽幅区间内盘整",
+        "explanation": "正确。铁鹰策略通过卖出两端的价差来定义一个盈利区间，只要到期时股价停留在这个区间内，你就能获利。这是一个高胜率的中性策略。"
+    },
+    {
+        "type": "single",
+        "question": "行权价为$50的看涨期权，当前价格为$4，内在价值为$2.5。它的外在价值是多少？",
+        "options": [
+            "$4",
+            "$2.5",
+            "$1.5",
+            "$6.5"
+        ],
+        "answer": "$1.5",
+        "explanation": "计算正确。期权价格 = 内在价值 + 外在价值。因此，外在价值 = $4 - $2.5 = $1.5。"
+    },
+    {
+        "type": "single",
+        "question": "比率价差 (Ratio Spread) 的主要风险是什么？",
+        "options": [
+            "时间衰减太快",
+            "权利金收入太少",
+            "在卖出期权的一侧有裸露的、无限的风险",
+            "构建成本太高"
+        ],
+        "answer": "在卖出期权的一侧有裸露的、无限的风险",
+        "explanation": "正确。比率价差涉及买入和卖出不等数量的期权（例如，买1手，卖2手）。这导致你有一手\"裸卖\"的期权，如果价格朝不利方向剧烈运动，可能会产生无限亏损。"
+    },
+    {
+        "type": "single",
+        "question": "一个\"风险逆转 (Risk Reversal)\"策略通常用于模拟什么样的头寸？",
+        "options": [
+            "模拟持有股票的多头头寸",
+            "模拟持有债券",
+            "模拟持有现金",
+            "模拟一个Delta中性头寸"
+        ],
+        "answer": "模拟持有股票的多头头寸",
+        "explanation": "正确。风险逆转策略通过卖出一个价外看跌期权，并用收到的权利金买入一个价外看涨期权。其损益图与直接持有股票非常相似，因此是一种合成股票多头的方式。"
+    },
+    {
+        "type": "multiple",
+        "question": "提前行使一个美式看涨期权在什么情况下可能是合理的？（多选）",
+        "options": [
+            "为了获得即将发放的股息",
+            "当期权深度价内，且时间价值所剩无几时",
+            "当期权是价外时",
+            "在到期日当天"
+        ],
+        "answer": [
+            "为了获得即将发放的股息",
+            "当期权深度价内，且时间价值所剩无几时"
+        ],
+        "explanation": "正确。通常情况下，提前行权会损失剩余的时间价值，是不划算的。但有两个例外：1. 如果即将发放的股息价值高于期权剩余的时间价值。2. 当期权深度价内，几乎没有时间价值时，提前行权可以收回资金，避免持有期权的风险。"
+    },
+    {
+        "type": "single",
+        "question": "在期权链（Option Chain）中，通常会看到\"Bid\"和\"Ask\"价格，它们的差额被称为？",
+        "options": [
+            "价差 (Spread)",
+            "佣金 (Commission)",
+            "滑点 (Slippage)",
+            "权益 (Equity)"
+        ],
+        "answer": "价差 (Spread)",
+        "explanation": "正确。买卖价差（Bid-Ask Spread）代表了市场的流动性成本。作为交易者，你通常以Ask价买入，以Bid价卖出。"
+    },
+    {
+        "type": "single",
+        "question": "一个期权合约通常代表多少股标的股票？",
+        "options": [
+            "10",
+            "50",
+            "100",
+            "1000"
+        ],
+        "answer": "100",
+        "explanation": "正确。在大多数市场，1份标准的股票期权合约对应100股正股。"
+    },
+    {
+        "type": "single",
+        "question": "如果你买入一个看涨期权，你的最大亏损是多少？",
+        "options": [
+            "无限",
+            "行权价",
+            "你支付的权利金",
+            "标的资产的价格"
+        ],
+        "answer": "你支付的权利金",
+        "explanation": "正确。作为期权买方，你的风险是有限的，最坏的情况就是损失你为购买期权所支付的全部权利金。"
+    },
+    {
+        "type": "single",
+        "question": "如果你卖出一个无担保的看涨期权 (Naked Call)，你的最大亏损是多少？",
+        "options": [
+            "无限",
+            "行权价",
+            "你收到的权利金",
+            "100"
+        ],
+        "answer": "无限",
+        "explanation": "正确。因为股价理论上可以无限上涨，所以裸卖看涨期权的潜在亏损是无限的，这是一个风险极高的策略。"
+    },
+    {
+        "type": "single",
+        "question": "到期日当天，一个价外期权的价值是多少？",
+        "options": [
+            "等于行权价",
+            "等于内在价值",
+            "等于权利金",
+            "零"
+        ],
+        "answer": "零",
+        "explanation": "正确。在到期时刻，期权只剩下内在价值。价外期权的内在价值为零，因此其价值也归零。"
+    }
+];
+
+let currentQuestionIndex = 0;
+let score = 0;
+let selectedAnswers = [];
+let userAnswers = []; // 存储每题的答案
+let submittedQuestions = []; // 跟踪已提交的题目
+let isQuizStarted = false;
+let isDataLoaded = false;
+
+const introArea = document.getElementById('intro-area');
+const quizHeader = document.getElementById('quiz-header');
+const quizArea = document.getElementById('quiz-area');
+const resultsArea = document.getElementById('results-area');
+const finalScoreEl = document.getElementById('final-score');
+const scoreFeedbackEl = document.getElementById('score-feedback');
+const startBtn = document.getElementById('start-btn');
+const restartBtn = document.getElementById('restart-btn');
+const progressText = document.getElementById('progress-text');
+const scoreText = document.getElementById('score-text');
+const progressBar = document.getElementById('progress-bar');
+
+// 初始化题目数据
+function loadQuizData() {
+    quizData = [...questionData];
+    originalQuizData = [...questionData]; // 保存原始数据副本
+    isDataLoaded = true;
+    console.log('题目数据初始化成功，共', quizData.length, '题');
+}
+
+function shuffleArray(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+}
+
+function arraysEqual(a, b) {
+    if (a === b) return true;
+    if (a == null || b == null) return false;
+    if (a.length !== b.length) return false;
+
+    const sortedA = [...a].sort();
+    const sortedB = [...b].sort();
+
+    for (let i = 0; i < sortedA.length; ++i) {
+        if (sortedA[i] !== sortedB[i]) return false;
+    }
+    return true;
+}
+
+// 重新计算总分
+function recalculateScore() {
+    score = 0;
+    for (let i = 0; i < submittedQuestions.length; i++) {
+        const questionIndex = submittedQuestions[i];
+        const userAnswer = userAnswers[questionIndex];
+        const correctAnswer = quizData[questionIndex].answer;
+        
+        let isCorrect = false;
+        if (quizData[questionIndex].type === 'single') {
+            isCorrect = userAnswer && userAnswer.length === 1 && userAnswer[0] === correctAnswer;
+        } else {
+            isCorrect = userAnswer && arraysEqual(userAnswer, correctAnswer);
+        }
+        
+        if (isCorrect) {
+            score++;
+        }
+    }
+    scoreText.textContent = `得分: ${score * 2}`;
+}
+
+// 页面刷新警告
+function addRefreshWarning() {
+    let shouldPreventUnload = false;
+    
+    // 监听页面即将卸载事件
+    window.addEventListener('beforeunload', function(e) {
+        if (isQuizStarted && currentQuestionIndex < quizData.length && !shouldPreventUnload) {
+            // 显示浏览器原生警告
+            e.preventDefault();
+            e.returnValue = '测试进行中，刷新将丢失进度。确定要离开吗？';
+            return '测试进行中，刷新将丢失进度。确定要离开吗？';
+        }
+    });
+    
+    // 监听页面隐藏事件（用户切换标签页或关闭窗口）
+    document.addEventListener('visibilitychange', function() {
+        if (document.hidden && isQuizStarted && currentQuestionIndex < quizData.length) {
+            // 当页面变为隐藏状态时，显示我们的自定义弹窗
+            setTimeout(() => {
+                if (!document.hidden) {
+                    showRefreshWarning();
+                }
+            }, 100);
+        }
+    });
+    
+    // 显示自定义刷新警告
+    function showRefreshWarning() {
+        const modal = document.getElementById('refresh-warning-modal');
+        const content = document.getElementById('warning-content');
+        const progressEl = document.getElementById('current-progress');
+        
+        if (modal && progressEl) {
+            progressEl.textContent = `当前进度：${currentQuestionIndex + 1}/${quizData.length}题`;
+            modal.classList.remove('hidden');
+            
+            // 添加动画效果
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10);
+            
+            // 绑定按钮事件
+            const cancelBtn = document.getElementById('cancel-refresh');
+            const confirmBtn = document.getElementById('confirm-refresh');
+            
+            if (cancelBtn) {
+                cancelBtn.onclick = () => {
+                    hideRefreshWarning();
+                };
+            }
+            
+            if (confirmBtn) {
+                confirmBtn.onclick = () => {
+                    shouldPreventUnload = true;
+                    hideRefreshWarning();
+                    window.location.reload();
+                };
+            }
+        }
+    }
+    
+    // 隐藏刷新警告
+    function hideRefreshWarning() {
+        const modal = document.getElementById('refresh-warning-modal');
+        const content = document.getElementById('warning-content');
+        
+        if (modal && content) {
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+    }
+}
+
+// 开始测试
+function startQuiz() {
+    // 确保数据已加载
+    if (!isDataLoaded) {
+        loadQuizData();
+    }
+    
+    // 重置所有状态
+    currentQuestionIndex = 0;
+    score = 0;
+    userAnswers = [];
+    selectedAnswers = [];
+    submittedQuestions = [];
+    
+    // 随机化题目顺序（每次都重新打乱）
+    quizData = [...originalQuizData]; // 从原始数据开始
+    shuffleArray(quizData);
+    
+    introArea.classList.add('hidden');
+    quizHeader.classList.remove('hidden');
+    quizArea.classList.remove('hidden');
+    isQuizStarted = true;
+    updateProgress();
+    loadQuestion();
+}
+
+function loadQuestion() {
+    selectedAnswers = [];
+    
+    // 如果有已保存的答案，恢复选择
+    if (userAnswers[currentQuestionIndex]) {
+        selectedAnswers = [...userAnswers[currentQuestionIndex]];
+    }
+    
+    if (currentQuestionIndex < quizData.length) {
+        const currentQuestion = quizData[currentQuestionIndex];
+        const questionType = currentQuestion.type;
+        
+        const optionsHtml = currentQuestion.options.map(option =>
+            `<button class="option-btn w-full text-left p-4 rounded-lg font-medium">${option}</button>`
+        ).join('');
+        
+        const questionHint = questionType === 'multiple' ? '<p class="text-sm text-blue-600 mb-4 font-medium">注意：这是一个多选题，请选择所有适用项。</p>' : '';
+
+        const isSubmitted = submittedQuestions.includes(currentQuestionIndex);
+        const submitButtonText = isSubmitted ? '已提交' : '提交答案';
+        const submitButtonDisabled = isSubmitted ? 'disabled opacity-50 cursor-not-allowed' : '';
+        
+        // 显示下一题按钮的条件：已提交 或 不是最后一题
+        const showNextBtn = isSubmitted || currentQuestionIndex < quizData.length - 1;
+        const nextBtnClass = showNextBtn ? 'bg-gradient-to-r from-blue-500 to-green-500 text-white font-bold py-3 px-8 rounded-lg hover:from-blue-600 hover:to-green-600 transition-all duration-300 shadow-lg transform hover:scale-105' : 'hidden';
+        
+        quizArea.innerHTML = `
+            <div class="bg-white bg-opacity-90 backdrop-blur-sm border-2 border-blue-200 rounded-2xl p-6 sm:p-8 mb-6 shadow-xl">
+                <div class="mb-4">
+                    <h2 class="text-xl font-semibold text-blue-800">${currentQuestion.question}</h2>
+                    ${isSubmitted ? '<p class="text-sm text-green-600 font-medium mt-2">✓ 此题已提交</p>' : ''}
+                </div>
+                ${questionHint}
+                <div class="space-y-3">${optionsHtml}</div>
+                <div class="feedback ${isSubmitted ? 'visible' : ''}" id="feedback-${currentQuestionIndex}">
+                    <p class="font-semibold" id="feedback-title-${currentQuestionIndex}"></p>
+                    <p class="text-sm mt-1" id="feedback-text-${currentQuestionIndex}"></p>
+                </div>
+            </div>
+            <div class="text-center space-x-4">
+                <button id="prev-btn" class="bg-gray-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-gray-600 transition-all duration-300 shadow-lg transform hover:scale-105 ${currentQuestionIndex === 0 ? 'hidden' : ''}">上一题</button>
+                <button id="submit-btn" class="bg-gradient-to-r from-green-500 to-blue-500 text-white font-bold py-3 px-8 rounded-lg hover:from-green-600 hover:to-blue-600 transition-all duration-300 shadow-lg transform hover:scale-105 ${submitButtonDisabled}">${submitButtonText}</button>
+                <button id="next-btn" class="${nextBtnClass}">下一个问题</button>
+            </div>
+        `;
+
+        document.querySelectorAll('.option-btn').forEach(button => {
+            // 如果是已提交的题目，禁用选项按钮
+            if (isSubmitted) {
+                button.classList.add('disabled');
+            } else {
+                button.addEventListener('click', handleOptionSelect);
+            }
+            
+            // 恢复已选择的答案
+            const buttonText = button.textContent;
+            if (selectedAnswers.includes(buttonText)) {
+                button.classList.add('selected');
+            }
+        });
+        
+        // 如果是已提交的题目，显示正确答案和解释
+        if (isSubmitted) {
+            displaySubmittedQuestionFeedback(currentQuestion, currentQuestionIndex);
+        }
+        
+        const submitBtn = document.getElementById('submit-btn');
+        if (submitBtn && !isSubmitted) {
+            submitBtn.addEventListener('click', handleSubmit);
+        }
+        document.getElementById('next-btn').addEventListener('click', () => {
+            currentQuestionIndex++;
+            updateProgress();
+            loadQuestion();
+        });
+        
+        // 返回上一题按钮
+        const prevBtn = document.getElementById('prev-btn');
+        if (prevBtn) {
+            prevBtn.addEventListener('click', () => {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    updateProgress();
+                    loadQuestion();
+                }
+            });
+        }
+
+    } else {
+        showResults();
+    }
+}
+
+function displaySubmittedQuestionFeedback(question, questionIndex) {
+    const userAnswer = userAnswers[questionIndex];
+    const correctAnswer = question.answer;
+    
+    let isCorrect = false;
+    if (question.type === 'single') {
+        isCorrect = userAnswer && userAnswer.length === 1 && userAnswer[0] === correctAnswer;
+    } else {
+        isCorrect = userAnswer && arraysEqual(userAnswer, correctAnswer);
+    }
+    
+    // 更新选项按钮样式
+    document.querySelectorAll('.option-btn').forEach(btn => {
+        const btnText = btn.textContent;
+        const isSelected = userAnswer && userAnswer.includes(btnText);
+        const answerArray = Array.isArray(correctAnswer) ? correctAnswer : [correctAnswer];
+
+        if (answerArray.includes(btnText)) {
+            btn.classList.add('correct');
+        } else if (isSelected && !answerArray.includes(btnText)) {
+            btn.classList.add('incorrect');
+        }
+    });
+    
+    // 更新反馈区域
+    const feedbackEl = document.getElementById(`feedback-${questionIndex}`);
+    const feedbackTitleEl = document.getElementById(`feedback-title-${questionIndex}`);
+    const feedbackTextEl = document.getElementById(`feedback-text-${questionIndex}`);
+    
+    if (isCorrect) {
+        feedbackEl.classList.add('correct');
+        feedbackTitleEl.textContent = "回答正确！";
+    } else {
+        feedbackEl.classList.add('incorrect');
+        feedbackTitleEl.textContent = "回答错误";
+    }
+    
+    feedbackTextEl.innerHTML = question.explanation;
+}
+
+function handleOptionSelect(event) {
+    const selectedOption = event.target;
+    const answer = selectedOption.textContent;
+    const questionType = quizData[currentQuestionIndex].type;
+
+    if (questionType === 'single') {
+        document.querySelectorAll('.option-btn').forEach(btn => btn.classList.remove('selected'));
+        selectedOption.classList.add('selected');
+        selectedAnswers = [answer];
+    } else { // multiple
+        selectedOption.classList.toggle('selected');
+        if (selectedAnswers.includes(answer)) {
+            selectedAnswers = selectedAnswers.filter(a => a !== answer);
+        } else {
+            selectedAnswers.push(answer);
+        }
+    }
+}
+
+function handleSubmit() {
+    // 保存当前答案
+    userAnswers[currentQuestionIndex] = [...selectedAnswers];
+    
+    // 如果是第一次提交这道题，添加到已提交列表
+    if (!submittedQuestions.includes(currentQuestionIndex)) {
+        submittedQuestions.push(currentQuestionIndex);
+    }
+    
+    const currentQuestion = quizData[currentQuestionIndex];
+    const feedbackEl = document.getElementById(`feedback-${currentQuestionIndex}`);
+    const feedbackTitleEl = document.getElementById(`feedback-title-${currentQuestionIndex}`);
+    const feedbackTextEl = document.getElementById(`feedback-text-${currentQuestionIndex}`);
+    
+    let isCorrect = false;
+    if(currentQuestion.type === 'single') {
+        isCorrect = selectedAnswers.length === 1 && selectedAnswers[0] === currentQuestion.answer;
+    } else { // multiple
+        isCorrect = arraysEqual(selectedAnswers, currentQuestion.answer);
+    }
+    
+    document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.classList.add('disabled');
+        const btnText = btn.textContent;
+        const isSelected = selectedAnswers.includes(btnText);
+        const answerArray = Array.isArray(currentQuestion.answer) ? currentQuestion.answer : [currentQuestion.answer];
+
+        if (answerArray.includes(btnText)) {
+            btn.classList.add('correct');
+        } else if (isSelected && !answerArray.includes(btnText)) {
+            btn.classList.add('incorrect');
+        }
+    });
+
+    if (isCorrect) {
+        feedbackEl.classList.add('correct');
+        feedbackTitleEl.textContent = "回答正确！";
+    } else {
+        feedbackEl.classList.add('incorrect');
+        feedbackTitleEl.textContent = "回答错误";
+    }
+    
+    // 重新计算总分
+    recalculateScore();
+    feedbackTextEl.innerHTML = currentQuestion.explanation;
+    feedbackEl.classList.add('visible');
+    
+    // 更新按钮状态
+    const submitBtn = document.getElementById('submit-btn');
+    const nextBtn = document.getElementById('next-btn');
+    
+    if (submitBtn) {
+        submitBtn.textContent = '已提交';
+        submitBtn.classList.add('disabled', 'opacity-50', 'cursor-not-allowed');
+    }
+    
+    if (nextBtn) {
+        nextBtn.classList.remove('hidden');
+        nextBtn.classList.add('bg-gradient-to-r', 'from-blue-500', 'to-green-500', 'text-white', 'font-bold', 'py-3', 'px-8', 'rounded-lg', 'hover:from-blue-600', 'hover:to-green-600', 'transition-all', 'duration-300', 'shadow-lg', 'transform', 'hover:scale-105');
+    }
+}
+
+function showResults() {
+    quizHeader.classList.add('hidden');
+    quizArea.classList.add('hidden');
+    resultsArea.classList.remove('hidden');
+    
+    const finalScore = score * 2;
+    finalScoreEl.textContent = finalScore;
+
+    let feedbackText = '';
+    if (finalScore >= 90) {
+        feedbackText = "专家级别！您对期权的理解非常深入和全面。";
+    } else if (finalScore >= 70) {
+        feedbackText = "表现优异！您已经牢固掌握了绝大多数核心概念。";
+    } else if (finalScore >= 50) {
+        feedbackText = "基础扎实！您对基本概念有不错的了解，可以针对性地巩固弱项。";
+    } else {
+        feedbackText = "仍有提升空间！别灰心，复习一下解析，您会进步很快的！";
+    }
+    scoreFeedbackEl.textContent = feedbackText;
+}
+
+function updateProgress() {
+    const progressPercentage = ((currentQuestionIndex + 1) / quizData.length) * 100;
+    progressBar.style.width = `${progressPercentage}%`;
+    progressText.textContent = `问题 ${currentQuestionIndex + 1} / ${quizData.length}`;
+}
+
+// 开始按钮事件监听器
+startBtn.addEventListener('click', startQuiz);
+
+// 重新开始按钮事件监听器
+restartBtn.addEventListener('click', () => {
+    currentQuestionIndex = 0;
+    score = 0;
+    userAnswers = [];
+    selectedAnswers = [];
+    submittedQuestions = [];
+    isQuizStarted = false;
+    resultsArea.classList.add('hidden');
+    introArea.classList.remove('hidden');
+    quizHeader.classList.add('hidden');
+    quizArea.classList.add('hidden');
+    scoreText.textContent = '得分: 0';
+    
+    // 重新随机化题目顺序
+    if (isDataLoaded && originalQuizData.length > 0) {
+        quizData = [...originalQuizData];
+        shuffleArray(quizData);
+    }
+    
+    updateProgress();
+});
+
+// 初始化
+addRefreshWarning();
+updateProgress();
+
+// 页面加载时初始化数据
+document.addEventListener('DOMContentLoaded', () => {
+    loadQuizData();
+});
+</script>
+
+</body>
+</html>
